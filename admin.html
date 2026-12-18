@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><title>Admin – Block Blast 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#0e1230;color:#fff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:20px;gap:14px}
+h1{margin:0;font-size:22px;color:#ffd23f}.box{width:min(420px,100%);background:#1b2150;border:2px solid #3b46a8;padding:16px;text-align:center}
+.big{font-size:84px;font-weight:900;color:#5be36b;line-height:1}.lbl{font-size:13px;opacity:.8;letter-spacing:2px}
+.row{display:flex;gap:10px;width:min(420px,100%)}.row .box{flex:1;padding:12px}.row b{font-size:28px;display:block}
+input,button{font-size:20px;padding:14px;width:100%;border:3px solid #ff9a3c;background:#0009;color:#fff;text-align:center}
+button{background:linear-gradient(#5be36b,#22a83a);border-color:#146b24;font-weight:900;margin-top:10px}
+#err{color:#ff7a7a;min-height:20px}.dot{display:inline-block;width:10px;height:10px;background:#5be36b;margin-right:6px;animation:p 1s infinite alternate}@keyframes p{to{opacity:.2}}
+canvas{width:100%;height:110px;display:block;margin-top:8px}
+</style></head><body>
+<h1>📊 BLOCK BLAST 3D · ADMIN</h1>
+<div class="box" id="lg"><div class="lbl">SENHA DO ADMIN</div><input id="pw" type="password" inputmode="numeric" autocomplete="current-password"><button id="go">ENTRAR</button><div id="err"></div></div>
+<div id="db" style="display:none;width:100%;max-width:420px;flex-direction:column;gap:14px;align-items:center">
+<div class="box"><div class="lbl"><span class="dot"></span>JOGANDO AGORA</div><div class="big" id="on">0</div></div>
+<div class="row"><div class="box"><span class="lbl">HOJE</span><b id="td">0</b></div><div class="box"><span class="lbl">PICO HOJE</span><b id="pk">0</b></div><div class="box"><span class="lbl">TOTAL</span><b id="tt">0</b></div></div>
+<div class="box"><div class="lbl">ÚLTIMA HORA (por minuto)</div><canvas id="ch"></canvas></div>
+<div class="box"><div class="lbl">POR MODO</div><div id="md" style="margin-top:6px"></div></div>
+<button id="out" style="background:#e0432a;border-color:#8a2312">SAIR</button></div>
+<script>
+const $=i=>document.getElementById(i);let T=null,iv;try{T=sessionStorage.getItem('adm')}catch(e){}
+async function login(){$('err').textContent='';try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pass:$('pw').value})}),j=await r.json();if(!r.ok){$('err').textContent=j.error||'Erro';return}T=j.token;try{sessionStorage.setItem('adm',T)}catch(e){}show()}catch(e){$('err').textContent='Sem ligação ao servidor'}}
+function show(){$('lg').style.display='none';$('db').style.display='flex';load();clearInterval(iv);iv=setInterval(load,3000)}
+async function load(){try{const r=await fetch('/api/stats',{headers:{Authorization:'Bearer '+T}});if(r.status==401){out();return}const j=await r.json();
+$('on').textContent=j.online;$('td').textContent=j.today;$('pk').textContent=j.peak;$('tt').textContent=j.total;
+const m=$('md');m.textContent='';const ks=Object.keys(j.modes);if(!ks.length)m.textContent='Ninguém online';ks.forEach(k=>{const d=document.createElement('div');d.textContent=k.toUpperCase()+': '+j.modes[k];m.appendChild(d)});draw(j.hist)}catch(e){}}
+function draw(a){const c=$('ch'),x=c.getContext('2d'),w=c.width=c.clientWidth*2,h=c.height=220;x.clearRect(0,0,w,h);if(!a.length)return;const mx=Math.max(3,...a);x.strokeStyle='#5be36b';x.lineWidth=4;x.beginPath();a.forEach((v,i)=>{const X=a.length>1?i/(a.length-1)*(w-8)+4:4,Y=h-8-v/mx*(h-20);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()}
+function out(){T=null;try{sessionStorage.removeItem('adm')}catch(e){}clearInterval(iv);$('db').style.display='none';$('lg').style.display='block';$('pw').value=''}
+$('go').onclick=login;$('pw').onkeydown=e=>{if(e.key=='Enter')login()};$('out').onclick=out;if(T)show();
+</script></body></html>

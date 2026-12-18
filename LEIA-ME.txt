@@ -1,0 +1,26 @@
+BLOCK BLAST 3D - SISTEMA DE JOGADORES ONLINE (separado do jogo)
+
+O QUE TEM
+- server.js        servidor (Node.js, sem instalar nada extra)
+- public/index.html  o jogo (com 1 pequeno envio de "estou online", anonimo)
+- public/admin.html  o painel: abre em  SEU-SITE/admin   (senha: 198412)
+
+COMO USAR NO TELEMOVEL/PC
+1) Testar no PC:  node server.js   ->  http://localhost:3000  e  http://localhost:3000/admin
+
+2) Pôr online (gratis), exemplo Render.com:
+   - Cria conta, "New" > "Web Service", envia esta pasta (GitHub) 
+   - Build command: (vazio)   Start command: node server.js
+   - Em Environment pode mudar a senha:  ADMIN_PASS = nova_senha
+   - Os jogadores abrem o link do Render (o jogo) e tu abres LINK/admin
+
+O QUE O PAINEL MOSTRA
+- Jogando agora (ultimos 25 segundos), jogadores de hoje, pico de hoje, total,
+  grafico da ultima hora e quantos estao em cada modo.
+
+NOTAS
+- A senha e verificada no servidor (nao aparece no codigo do jogo) e tem
+  limite de tentativas. Muda a senha em ADMIN_PASS quando publicares.
+- Planos gratis podem "adormecer" e apagar o ficheiro data.json ao reiniciar:
+  "agora" funciona sempre, mas o total pode voltar a zero.
+- So se guarda um codigo aleatorio anonimo por aparelho, nenhum dado pessoal.
